@@ -34,7 +34,10 @@ export function CustomCursor() {
       hovered = Boolean(target.closest('button, a, input, textarea, [data-cursor="hover"]'))
       linked = Boolean(target.closest('a'))
     }
+    let rafId = 0
+    let stopped = false
     const frame = () => {
+      if (stopped) return
       ringX = lerp(ringX, mouseX, 0.12)
       ringY = lerp(ringY, mouseY, 0.12)
       if (ring.current) {
@@ -42,15 +45,16 @@ export function CustomCursor() {
         ring.current.style.opacity = hovered ? '0.5' : '0.28'
         ring.current.style.mixBlendMode = linked ? 'difference' : 'normal'
       }
-      requestAnimationFrame(frame)
+      rafId = requestAnimationFrame(frame)
     }
     window.addEventListener('mousemove', onMove, { passive: true })
     window.addEventListener('mouseover', onOver, { passive: true })
-    const id = requestAnimationFrame(frame)
+    rafId = requestAnimationFrame(frame)
     return () => {
+      stopped = true
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseover', onOver)
-      cancelAnimationFrame(id)
+      cancelAnimationFrame(rafId)
     }
   }, [enabled])
 

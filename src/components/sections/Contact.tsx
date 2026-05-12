@@ -51,12 +51,16 @@ export default function Contact() {
             event.preventDefault()
             const data = new FormData(event.currentTarget)
             const name = encodeURIComponent(String(data.get('name') || ''))
-            const message = encodeURIComponent(String(data.get('message') || ''))
+            const replyEmail = String(data.get('email') || '').trim()
+            const messageRaw = String(data.get('message') || '')
+            const body = encodeURIComponent(
+              replyEmail ? `${messageRaw}\n\n—\nReply to: ${replyEmail}` : messageRaw,
+            )
             if (!contactEmail) {
               window.alert('Contact email is not configured yet.')
               return
             }
-            window.location.href = `mailto:${contactEmail}?subject=Portfolio%20message%20from%20${name}&body=${message}`
+            window.location.href = `mailto:${contactEmail}?subject=Portfolio%20message%20from%20${name}&body=${body}`
           }}
         >
           <span className="absolute left-0 top-0 h-10 w-10 border-l border-t border-brand-cyan" />

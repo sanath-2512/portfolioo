@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CustomCursor } from '@/components/ui/CustomCursor'
@@ -46,8 +46,9 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
   })
 
-  useEffect(() => {
-    // Ensure no stale smooth-scroll runtime state can lock native scrolling.
+  useLayoutEffect(() => {
+    // Run before Lenis mounts (useLenis uses useEffect) so we clear stale scroll
+    // lock state without stripping classes Lenis just applied.
     document.documentElement.classList.remove('lenis', 'lenis-smooth', 'lenis-stopped')
     document.body.classList.remove('lenis', 'lenis-smooth', 'lenis-stopped')
     document.documentElement.style.removeProperty('overflow')
